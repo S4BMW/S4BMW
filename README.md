@@ -1,21 +1,39 @@
-# S4BMW Membership Portal starter
+# S4BMW Support Group Portal
 
-## Included
-- Public member registration connected to the existing `public.members` table.
-- Supabase email/password admin login.
-- Admin member list, delete action, and CSV export.
-- APC-colour banner and a placeholder for Baba Wali's portrait.
+A Vite + React + Supabase membership-registration starter.
 
-## Before deployment
-1. Rename `.env.example` to `.env` and add your Supabase **publishable** key.
-2. Keep the Supabase Project URL as shown in the file.
-3. Add Baba Wali's approved photo as `public/baba-wali.jpg` and update the portrait area in `src/App.jsx` to use it.
-4. Confirm your database RLS policies allow public INSERT only, and admin-only SELECT/UPDATE/DELETE. Do not place a service-role key in this app.
-5. Install Node.js, then run `npm install` and `npm run dev`.
+## Files to upload to GitHub
+Upload the **contents** of this folder into the repository root. The root should contain:
+- `package.json`
+- `index.html`
+- `vite.config.js`
+- `src/`
+- `supabase/`
 
-## Deploy
-Deploy the project to a static host such as Vercel or Netlify. Set environment variables:
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
+Do not upload only the ZIP file or nest these files inside another folder.
 
-The public registration URL will exist only after deployment. This starter has not been deployed and is not yet a live portal.
+## Vercel settings
+- Framework Preset: Vite
+- Root Directory: `./`
+- Install Command: `npm install` (or leave default)
+- Build Command: `npm run build`
+- Output Directory: `dist`
+
+Set these environment variables in Vercel:
+- `VITE_SUPABASE_URL` = your Supabase project URL
+- `VITE_SUPABASE_ANON_KEY` = your Supabase publishable/anon key
+
+Redeploy after uploading files or changing environment variables.
+
+## Supabase setup
+1. Open Supabase SQL Editor.
+2. Run `supabase/schema.sql`.
+3. In Supabase Authentication, create/confirm the administrator login.
+4. Run the final INSERT statement in `schema.sql` (uncomment it and use the admin email) to add that account to the portal admin allow-list.
+
+The public registration form can insert member records. Only an authenticated account listed in `portal_admins` can read the member list.
+
+## Important
+- Never put a Supabase service-role key in this frontend or in Vercel `VITE_` variables.
+- The leadership portrait is a placeholder. Replace it only with an approved image file; this starter does not fetch or identify anyone's photograph.
+- Test registration and admin access after configuring Supabase.

@@ -1,31 +1,119 @@
-import React, { useEffect, useState } from 'react';
-import { supabase } from './supabase';
+import { useEffect, useState } from 'react'
+import { supabase } from './supabase'
 
-const blank = {full_name:'', phone_number:'', email:'', gender:'', state:'Yobe', lga:'', ward:'', polling_unit:'', occupation:''};
+const emptyForm = { full_name: '', phone: '', email: '', ward: '', lga: '', occupation: '' }
 
-function Flag(){return <div className="flag" aria-label="APC colours"><span></span><span></span><span></span></div>}
+export default function App() {
+  const [form, setForm] = useState(emptyForm)
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [adminMode, setAdminMode] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [session, setSession] = useState(null)
+  const [members, setMembers] = useState([])
+  const [adminError, setAdminError] = useState('')
 
-export default function App(){
-  const [form,setForm]=useState(blank), [message,setMessage]=useState('');
-  const [admin,setAdmin]=useState(null), [email,setEmail]=useState(''), [password,setPassword]=useState('');
-  const [members,setMembers]=useState([]), [tab,setTab]=useState('register'), [busy,setBusy]=useState(false);
-  useEffect(()=>{supabase.auth.getSession().then(({data})=>setAdmin(data.session?.user||null)); const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setAdmin(s?.user||null)); return ()=>subscription.unsubscribe();},[]);
-  useEffect(()=>{if(admin) loadMembers();},[admin]);
-  async function register(e){e.preventDefault();setBusy(true);setMessage('');const {error}=await supabase.from('members').insert([form]);setBusy(false);if(error){setMessage('Registration failed: '+error.message);return;}setForm(blank);setMessage('Registration successful! Your registration number will be assigned automatically.');}
-  async function login(e){e.preventDefault();setBusy(true);const {error}=await supabase.auth.signInWithPassword({email,password});setBusy(false);if(error)setMessage(error.message);else{setMessage('Admin signed in.');setTab('admin');}}
-  async function loadMembers(){const {data,error}=await supabase.from('members').select('*').order('created_at',{ascending:false});if(error)setMessage('Could not load members: '+error.message);else setMembers(data||[]);}
-  async function removeMember(id){if(!confirm('Delete this member record?'))return;const {error}=await supabase.from('members').delete().eq('id',id);if(error)setMessage(error.message);else loadMembers();}
-  async function logout(){await supabase.auth.signOut();setMembers([]);setTab('register');}
-  function exportCsv(){const cols=['registration_number','full_name','phone_number','email','gender','state','lga','ward','polling_unit','occupation','created_at'];const esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv=[cols.join(','),...members.map(m=>cols.map(c=>esc(m[c])).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='S4BMW-members.csv';a.click();URL.revokeObjectURL(a.href);}
-  return <main>
-    <header><Flag/><div className="brand"><b>S4BMW</b><small>MEMBERSHIP PORTAL</small></div><nav><button onClick={()=>setTab('register')}>Member Registration</button><button onClick={()=>setTab('admin')}>Admin</button></nav></header>
-    <section className="hero"><div className="portrait"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f7/Alhaji_Baba_Malam_wali.jpg" alt="Alhaji Baba Malam Wali" loading="eager" /></div><div><p className="eyebrow">WELCOME TO</p><h1>S4BMW</h1><h2>Support Group Membership Portal</h2><p>Building unity, mobilising support and strengthening our community.</p><a className="cta" href="#registration" onClick={()=>setTab('register')}>REGISTER AS A MEMBER</a></div></section>
-    {message&&<div className="notice">{message}</div>}
-    {tab==='register'&&<section id="registration" className="panel"><h2>Member Registration</h2><p>Complete the form below. Fields marked * are required.</p><form onSubmit={register} className="grid">
-      {['full_name','phone_number','email','gender','state','lga','ward','polling_unit','occupation'].map(k=><label>{k.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}{['full_name','phone_number'].includes(k)?' *':''}
-      {k==='gender'?<select value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})}><option value="">Select gender</option><option>Male</option><option>Female</option></select>:<input required={['full_name','phone_number'].includes(k)} type={k==='email'?'email':'text'} value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} placeholder={'Enter '+k.replaceAll('_',' ')}/>}</label>)}
-      <button className="submit" disabled={busy}>{busy?'Submitting...':'Submit Registration'}</button></form></section>}
-    {tab==='admin'&&<section className="panel"><h2>Administrator</h2>{!admin?<form className="login" onSubmit={login}><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/></label><button className="submit" disabled={busy}>Sign in</button></form>:<><div className="adminbar"><b>Total members: {members.length}</b><button onClick={loadMembers}>Refresh</button><button onClick={exportCsv}>Export CSV</button><button onClick={logout}>Sign out</button></div><div className="tablewrap"><table><thead><tr>{['Reg. No.','Full name','Phone','LGA','Ward','Date',''].map(x=><th>{x}</th>)}</tr></thead><tbody>{members.map(m=><tr><td>{m.registration_number||'—'}</td><td>{m.full_name}</td><td>{m.phone_number}</td><td>{m.lga}</td><td>{m.ward}</td><td>{m.created_at?new Date(m.created_at).toLocaleDateString():''}</td><td><button onClick={()=>removeMember(m.id)}>Delete</button></td></tr>)}</tbody></table></div></>}</section>}
-    <footer>S4BMW • Member information is for authorised group administration only.</footer>
-  </main>
+  useEffect(() => {
+    if (!supabase) return
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    return () => listener.subscription.unsubscribe()
+  }, [])
+
+  async function register(e) {
+    e.preventDefault()
+    setMessage('')
+    if (!supabase) {
+      setMessage('Portal setup is incomplete: Supabase environment variables are missing.')
+      return
+    }
+    setBusy(true)
+    const { error } = await supabase.from('members').insert([form])
+    setBusy(false)
+    if (error) setMessage(`Registration could not be submitted: ${error.message}`)
+    else {
+      setMessage('Registration received successfully. Thank you for joining S4BMW!')
+      setForm(emptyForm)
+    }
+  }
+
+  async function login(e) {
+    e.preventDefault()
+    setAdminError('')
+    if (!supabase) return setAdminError('Supabase settings are missing.')
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) setAdminError(error.message)
+    else {
+      setSession(data.session)
+      await loadMembers()
+    }
+  }
+
+  async function loadMembers() {
+    if (!supabase) return
+    const { data, error } = await supabase.from('members').select('*').order('created_at', { ascending: false })
+    if (error) setAdminError(`Could not load members: ${error.message}`)
+    else setMembers(data || [])
+  }
+
+  async function logout() {
+    await supabase.auth.signOut()
+    setMembers([])
+  }
+
+  useEffect(() => { if (session) loadMembers() }, [session])
+
+  return <div className="page">
+    <header className="hero">
+      <div className="flag"><span></span><span></span><span></span></div>
+      <div className="brand">S4BMW</div>
+      <p className="eyebrow">SUPPORT GROUP MEMBERSHIP PORTAL</p>
+      <h1>Building a stronger community together</h1>
+      <p className="intro">Welcome. Register your details to become part of the S4BMW support group network.</p>
+      <div className="portrait" aria-label="Leadership portrait placeholder">
+        <div className="portrait-icon">S4BMW</div>
+        <small>Leadership portrait</small>
+        <small className="hint">Replace with an approved photo</small>
+      </div>
+    </header>
+
+    <main className="content">
+      {!adminMode ? <section className="card">
+        <div className="section-heading"><span className="badge">MEMBER REGISTRATION</span><h2>Register as a member</h2><p>Enter your correct details below.</p></div>
+        <form onSubmit={register}>
+          <label>Full name<input required value={form.full_name} onChange={e => setForm({...form, full_name:e.target.value})} placeholder="Your full name" /></label>
+          <div className="grid">
+            <label>Phone number<input required value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} placeholder="e.g. 080..." /></label>
+            <label>Email address<input type="email" value={form.email} onChange={e => setForm({...form, email:e.target.value})} placeholder="name@example.com" /></label>
+          </div>
+          <div className="grid">
+            <label>Ward<input required value={form.ward} onChange={e => setForm({...form, ward:e.target.value})} placeholder="Your ward" /></label>
+            <label>Local government area<input required value={form.lga} onChange={e => setForm({...form, lga:e.target.value})} placeholder="Your LGA" /></label>
+          </div>
+          <label>Occupation (optional)<input value={form.occupation} onChange={e => setForm({...form, occupation:e.target.value})} placeholder="Your occupation" /></label>
+          <button disabled={busy}>{busy ? 'Submitting…' : 'Submit registration'}</button>
+          {message && <p className="notice" role="status">{message}</p>}
+        </form>
+      </section> : <section className="card">
+        <div className="section-heading"><span className="badge">ADMIN AREA</span><h2>Administrator access</h2></div>
+        {!session ? <form onSubmit={login}>
+          <label>Admin email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} /></label>
+          <label>Password<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} /></label>
+          <button>Sign in</button>
+          {adminError && <p className="notice error">{adminError}</p>}
+        </form> : <div>
+          <div className="admin-actions"><strong>Registered members ({members.length})</strong><button className="secondary" onClick={loadMembers}>Refresh</button><button className="secondary" onClick={logout}>Sign out</button></div>
+          {adminError && <p className="notice error">{adminError}</p>}
+          <div className="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Ward</th><th>LGA</th></tr></thead>
+            <tbody>{members.map(m=><tr key={m.id}><td>{m.full_name}</td><td>{m.phone}</td><td>{m.email || '—'}</td><td>{m.ward}</td><td>{m.lga}</td></tr>)}</tbody></table></div>
+        </div>}
+      </section>}
+      <div className="bottom-actions">
+        <span>Official S4BMW membership portal</span>
+        <button className="text-button" onClick={()=>{setAdminMode(!adminMode);setMessage('');setAdminError('')}}>{adminMode ? '← Member registration' : 'Administrator login'}</button>
+      </div>
+    </main>
+    <footer>© {new Date().getFullYear()} S4BMW Support Group. Please submit accurate information.</footer>
+  </div>
 }
