@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S4BMW | Members Portal</title>
+<style>
+:root{--green:#087b43;--blue:#123d78;--red:#d52b35;--ink:#182536;--muted:#68778a;--line:#e4eaf0;--bg:#f4f7fa;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial, sans-serif}
+.topbar{background:linear-gradient(110deg,var(--green),var(--blue));color:#fff;padding:22px 5vw;display:flex;align-items:center;gap:16px}
+.logo{width:54px;height:54px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;flex-shrink:0}.brand h1{font-size:19px;margin:0;letter-spacing:.3px}.brand p{margin:3px 0 0;color:#e8f1fa;font-size:12px}.stripe{height:5px;background:linear-gradient(90deg,var(--green) 0 40%,#fff 40% 60%,var(--red) 60%)}
+.wrap{max-width:1200px;margin:28px auto;padding:0 20px}.welcome{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}.welcome h2{margin:0;font-size:24px}.welcome p{margin:5px 0;color:var(--muted)}.tag{background:#e8f4ee;color:var(--green);padding:7px 12px;border-radius:30px;font-weight:700;font-size:12px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 12px #152c4610}.stat{padding:17px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:27px;display:block;margin-top:5px}.panel{padding:20px;margin-bottom:18px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.panel h3{margin:0;font-size:17px}.hint{font-size:12px;color:var(--muted)}
+.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#415166}.field input,.field select{width:100%;padding:11px;border:1px solid #d6dee8;border-radius:8px;background:#fff;font:inherit;font-size:14px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:8px;padding:10px 15px;font-weight:700;cursor:pointer}.primary{background:var(--green);color:#fff}.secondary{background:#edf2f7;color:#26384c}.danger{background:#fff0f0;color:#b4232d}.tools{display:flex;gap:9px;flex-wrap:wrap}.tools input{padding:10px 12px;border:1px solid #d6dee8;border-radius:8px;min-width:220px}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:760px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f7f9fb;color:#536276;font-size:11px;text-transform:uppercase;letter-spacing:.4px}td .smallbtn{border:0;background:#eef3f8;border-radius:6px;padding:6px 9px;cursor:pointer;margin-right:4px}.empty{text-align:center;color:var(--muted);padding:25px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 28px}.notice{background:#fff8e8;border:1px solid #f2dfae;color:#71551b;padding:12px 14px;border-radius:9px;font-size:12px;margin-bottom:18px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.formgrid{grid-template-columns:1fr}.welcome{display:block}.tag{display:inline-block;margin-top:10px}.topbar{padding:16px 5vw}.brand h1{font-size:16px}}
+</style></head>
+<body>
+<header class="topbar"><div class="logo">S4BMW</div><div class="brand"><h1>SOCIETY FOR BABA MALAM WALI (S4BMW)</h1><p>UNITY OF PURPOSE, STRENGTH IN PROGRESS</p></div></header><div class="stripe"></div>
+<main class="wrap">
+<section class="welcome"><div><h2>Members Management Dashboard</h2><p>Register, organise and manage support group membership records.</p></div><span class="tag">ADMIN PORTAL PREVIEW</span></section>
+<div class="notice"><b>Preview notice:</b> This first version saves demo records only in this browser on this device. It is not yet connected to a secure online database. Do not enter sensitive or real member information until secure hosting and access controls are configured.</div>
+<section class="stats"><div class="stat"><span>Total Members</span><strong id="total">0</strong></div><div class="stat"><span>Male Members</span><strong id="male">0</strong></div><div class="stat"><span>Female Members</span><strong id="female">0</strong></div><div class="stat"><span>LGAs Represented</span><strong id="lgas">0</strong></div></section>
+<section class="panel"><div class="panelhead"><h3 id="formTitle">Register New Member</h3><span class="hint">Fields marked * are required</span></div>
+<form id="memberForm"><input type="hidden" id="editId"><div class="formgrid">
+<div class="field"><label for="name">Full Name *</label><input id="name" required placeholder="Enter full name"></div>
+<div class="field"><label for="gender">Gender *</label><select id="gender" required><option value="">Select gender</option><option>Male</option><option>Female</option></select></div>
+<div class="field"><label for="phone">Phone Number *</label><input id="phone" required type="tel" placeholder="e.g. 08012345678"></div>
+<div class="field"><label for="email">Email Address</label><input id="email" type="email" placeholder="name@example.com"></div>
+<div class="field"><label for="lga">Local Government Area *</label><input id="lga" required placeholder="Enter LGA"></div>
+<div class="field"><label for="ward">Ward *</label><input id="ward" required placeholder="Enter ward"></div>
+<div class="field"><label for="unit">Polling Unit</label><input id="unit" placeholder="Enter polling unit"></div>
+<div class="field"><label for="role">Position / Role</label><input id="role" placeholder="e.g. Member, Coordinator"></div>
+<div class="field"><label for="address">Residential Address</label><input id="address" placeholder="Enter address"></div>
+</div><div class="actions"><button class="btn primary" type="submit" id="saveBtn">Save Member</button><button class="btn secondary" type="reset" id="clearBtn">Clear Form</button></div></form></section>
+<section class="panel"><div class="panelhead"><h3>Registered Members</h3><div class="tools"><input id="search" placeholder="Search name, phone, LGA or ward..."><button class="btn secondary" id="csvBtn">Export CSV</button><button class="btn secondary" onclick="window.print()">Print</button></div></div><div class="tablewrap"><table><thead><tr><th>Member ID</th><th>Full Name</th><th>Gender</th><th>Phone</th><th>LGA</th><th>Ward</th><th>Role</th><th>Actions</th></tr></thead><tbody id="rows"><tr><td colspan="8" class="empty">No members registered yet.</td></tr></tbody></table></div></section>
+<div class="footer">Society for Baba Malam Wali (S4BMW) · Nasarawa Ward, Damaturu, Yobe State · 08108360322 · S4bmwali@gmail.com</div>
+</main>
+<script>
+const KEY='s4bmw_demo_members_v1';let members=JSON.parse(localStorage.getItem(KEY)||'[]');
+const $=id=>document.getElementById(id);const fields=['name','gender','phone','email','lga','ward','unit','role','address'];
+function persist(){localStorage.setItem(KEY,JSON.stringify(members));render()}
+function render(){const q=$('search').value.toLowerCase();const filtered=members.filter(m=>[m.id,...fields.map(k=>m[k])].join(' ').toLowerCase().includes(q));$('total').textContent=members.length;$('male').textContent=members.filter(m=>m.gender==='Male').length;$('female').textContent=members.filter(m=>m.gender==='Female').length;$('lgas').textContent=new Set(members.map(m=>m.lga.trim().toLowerCase()).filter(Boolean)).size;
+$('rows').innerHTML=filtered.length?filtered.map(m=>`<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td>${esc(m.gender)}</td><td>${esc(m.phone)}</td><td>${esc(m.lga)}</td><td>${esc(m.ward)}</td><td>${esc(m.role||'—')}</td><td><button class="smallbtn" onclick="editMember('${m.id}')">Edit</button><button class="smallbtn" onclick="deleteMember('${m.id}')">Delete</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">No matching members found.</td></tr>'}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('memberForm').addEventListener('submit',e=>{e.preventDefault();const id=$('editId').value;const data=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]));if(id){members=members.map(m=>m.id===id?{...m,...data}:m)}else{data.id='S4BMW-'+String(Date.now()).slice(-7);members.push(data)}persist();e.target.reset();$('editId').value='';$('formTitle').textContent='Register New Member';$('saveBtn').textContent='Save Member'});
+window.editMember=id=>{const m=members.find(x=>x.id===id);if(!m)return;fields.forEach(k=>$(k).value=m[k]||'');$('editId').value=id;$('formTitle').textContent='Edit Member Details';$('saveBtn').textContent='Update Member';window.scrollTo({top:0,behavior:'smooth'})};
+window.deleteMember=id=>{if(confirm('Delete this member record?')){members=members.filter(m=>m.id!==id);persist()}};
+$('clearBtn').addEventListener('click',()=>{setTimeout(()=>{$('editId').value='';$('formTitle').textContent='Register New Member';$('saveBtn').textContent='Save Member'},0)});
+$('search').addEventListener('input',render);
+$('csvBtn').addEventListener('click',()=>{const cols=['id',...fields];const csv=[cols.join(','),...members.map(m=>cols.map(k=>'"'+String(m[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='S4BMW_members.csv';a.click();URL.revokeObjectURL(a.href)});
+render();
+</script></body></html>
